@@ -1,3 +1,8 @@
+"""
+This module serves as the main entry point for the application.
+
+It handles the initialization of the bot, directory setup, and graceful shutdown on system signals.
+"""
 import asyncio
 import os
 import signal
@@ -9,9 +14,17 @@ from source.utils.Constants import SESSION_FOLDER_PATH, RESOURCE_FILE_PATH, MEDI
 
 console = Terminal.console
 
-#TODO Add documentation
 #TODO Add logging
 async def shutdown(loop, signal=None):
+    """
+    Gracefully shuts down the asyncio loop.
+
+    Cancels all running tasks (except the current one) and stops the loop.
+
+    Args:
+        loop (asyncio.AbstractEventLoop): The asyncio event loop to shut down.
+        signal (signal.Signals, optional): The signal that triggered the shutdown, if any. Defaults to None.
+    """
     if signal:
         print(f"Received exit signal {signal.name}...")
     tasks = [t for t in asyncio.all_tasks() if t is not asyncio.current_task()]
@@ -24,6 +37,12 @@ async def shutdown(loop, signal=None):
 
 
 def main():
+    """
+    Main entry point for the application.
+
+    Initializes the necessary directories, sets up the asyncio event loop
+    and signal handlers, and starts the bot.
+    """
     os.makedirs(RESOURCE_FILE_PATH, exist_ok=True)
     os.makedirs(MEDIA_FOLDER_PATH, exist_ok=True)
     os.makedirs(SESSION_FOLDER_PATH, exist_ok=True)

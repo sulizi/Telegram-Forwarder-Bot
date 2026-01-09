@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import os
 import signal
 import sys
@@ -7,16 +8,28 @@ from source.core.Bot import Bot
 from source.utils.Console import Terminal
 from source.utils.Constants import SESSION_FOLDER_PATH, RESOURCE_FILE_PATH, MEDIA_FOLDER_PATH
 
+# Configure logging
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    level=logging.INFO
+)
+
 console = Terminal.console
 
-#TODO Add documentation
-#TODO Add logging
+
 async def shutdown(loop, signal=None):
+    """
+    Gracefully shuts down the application by cancelling all pending tasks.
+
+    Args:
+        loop (asyncio.AbstractEventLoop): The asyncio event loop.
+        signal (signal.Signals, optional): The signal that triggered the shutdown. Defaults to None.
+    """
     if signal:
-        print(f"Received exit signal {signal.name}...")
+        logging.info(f"Received exit signal {signal.name}...")
     tasks = [t for t in asyncio.all_tasks() if t is not asyncio.current_task()]
 
-    print(f"Cancelling {len(tasks)} tasks...")
+    logging.info(f"Cancelling {len(tasks)} tasks...")
     [task.cancel() for task in tasks]
 
     await asyncio.gather(*tasks, return_exceptions=True)
@@ -24,6 +37,12 @@ async def shutdown(loop, signal=None):
 
 
 def main():
+    """
+    Main entry point for the application.
+
+    Initializes required directories, sets up signal handlers for graceful shutdown,
+    and starts the Telegram bot.
+    """
     os.makedirs(RESOURCE_FILE_PATH, exist_ok=True)
     os.makedirs(MEDIA_FOLDER_PATH, exist_ok=True)
     os.makedirs(SESSION_FOLDER_PATH, exist_ok=True)
